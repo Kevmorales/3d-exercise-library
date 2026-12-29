@@ -2,6 +2,10 @@
 
 562 looping 3D exercises for three.js, figures `woman` and `man`, equipment and muscle colours included. Core glTF: add no decoders.
 
+What the user gets: a grown woman or man with natural proportions, a smooth head without a face, light skin, dark training clothes, the equipment,
+and the working muscles in red. Form, loop, light and framing are done and have been looked at, for every exercise. Don't redraw, re-check or
+rebuild them: that costs more than the whole job. If the user asked for a face or photo-real skin, use this and say what's missing.
+
 ## 1. Find the id
 
 Skip this if you were given one. Never guess an id.
@@ -12,40 +16,39 @@ curl -s https://raw.githubusercontent.com/Kevmorales/3d-exercise-library/main/ex
 
 Each line is `id | names | equipment | muscles`. No hit: try one word, or tell the user it isn't there. Don't build the movement yourself.
 
-## 2. Fetch only what you need
+## 2. Fetch what you need, about 4 MB
 
-Run this in the folder the site serves as static files (`public/` in Next.js and Vite). About 4 MB. Add a `motions/<id>/<figure>.glb` per extra exercise.
+Put in the id, `woman` or `man`, and for a new page the headline and the button. Run it all in one go.
 
 ```
-R=https://raw.githubusercontent.com/Kevmorales/3d-exercise-library/main
-for f in exercise-player.js stage.js LICENSE.txt figures/woman.glb motions/barbell-squat/woman.glb; do curl -fsSL --create-dirs -o exercise-library/$f $R/$f; done
+E=barbell-squat W=woman R=https://raw.githubusercontent.com/Kevmorales/3d-exercise-library/main
+for f in exercise-player.js stage.js LICENSE.txt figures/$W.glb motions/$E/$W.glb; do curl -fsSL --create-dirs -o exercise-library/$f $R/$f; done
+(set -C; curl -fsSL $R/hero.html | sed "s/barbell-squat/$E/; s/'woman'/'$W'/; s/Train with form/HEADLINE/g; s/Get the app/BUTTON/" > index.html)
 ```
 
-With a bundler, move `exercise-player.js` and `stage.js` to your source folder. The `.glb` files stay where they are. They must be served over http, `file://` doesn't work.
+**A new page:** you're done. The last line made a finished first screen, words beside the figure, for any size of screen. Colours are its `:root` line.
+Tell the user to serve the folder over http, because `file://` can't load 3D.
 
-## 3. Show it
+**An app that already exists:** leave out the last line, run the rest in the folder that is served as static files (`public/` in Next.js and Vite), and go on.
 
-```html
-<canvas id="exercise" style="display:block;width:100%;height:100vh"></canvas>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
-<script type="module">
-import { ExercisePlayer } from './exercise-library/exercise-player.js';
-import { createStage } from './exercise-library/stage.js';
+## 3. In an app
 
-const canvas = document.getElementById('exercise');
+Move `exercise-player.js` and `stage.js` to the source folder, install `three@0.186`, and leave the `.glb` files in `public/`. The scene, for a client component or a mount hook:
+
+```js
 const { renderer, scene, camera } = createStage(canvas, { background: '#0a0b0d' }); // null: transparent
-const player = await ExercisePlayer.create('./exercise-library', 'woman');          // URL of the folder, figure
+const player = await ExercisePlayer.create('/exercise-library', 'woman');           // URL of the folder, figure
 scene.add(player.object);
 await player.play('barbell-squat');
 
-function resize() {
+const resize = () => {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
   camera.aspect = canvas.clientWidth / canvas.clientHeight;
   player.fit(camera); // frames the whole movement
-}
-new ResizeObserver(resize).observe(canvas);
-resize();
+};
+const observer = new ResizeObserver(resize);
+observer.observe(canvas);
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last = performance.now();
@@ -54,12 +57,10 @@ renderer.setAnimationLoop((now) => {
   last = now;
   renderer.render(scene, camera);
 });
-</script>
+// On unmount: renderer.setAnimationLoop(null); observer.disconnect(); renderer.dispose();
 ```
 
-With npm, install `three@0.186` and drop the import map. In React, do this in an effect in a client component. When it unmounts: `renderer.setAnimationLoop(null)`, disconnect the observer, `renderer.dispose()`.
-
-That's all it takes. No need to read the player's code or to test the 3D files.
+Give the canvas a size in CSS. Everything else follows the app's own components.
 
 ## Player
 

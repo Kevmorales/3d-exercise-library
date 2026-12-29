@@ -56,6 +56,7 @@ and every exercise shares it. That's why an exercise is only about 106 kB. The p
 | `catalog.json` | the same and more, for code |
 | `exercise-player.js` | loads a figure, plays an exercise, colours the muscles (three.js) |
 | `stage.js` | light, floor and camera, if you want ours |
+| `hero.html` | a finished first screen with a headline, a button and one exercise |
 | `standalone.js` | joins figure and motion into one GLB, in Node and in the browser |
 | `figures/` | `woman.glb` and `man.glb`, 3.6 MB each, 85 joints |
 | `motions/<id>/` | `woman.glb` and `man.glb` |

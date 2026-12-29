@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Train with form</title>
+<style>
+  :root { --bg: #0a0b0d; --text: #f1f3f4; --button: #ff6a4d; --on-button: #0a0b0d }
+  * { box-sizing: border-box; margin: 0 }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif }
+  .hero { position: relative; min-height: 100svh; display: grid; grid-template-columns: 5fr 7fr; align-items: center }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+  .words { position: relative; padding: 5vw 0 5vw 7vw }
+  .stage { height: 100% }
+  h1 { font-size: clamp(2.6rem, 6vw, 5.6rem); line-height: 1; letter-spacing: -.035em; font-weight: 650; text-wrap: balance }
+  .button { display: inline-flex; align-items: center; min-height: 52px; margin-top: 32px; padding: 0 26px; border-radius: 10px; background: var(--button); color: var(--on-button); font-weight: 650; font-size: 1.05rem; text-decoration: none }
+  .button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px }
+  @media (max-width: 800px), (orientation: portrait) {
+    .hero { grid-template: minmax(0, 1fr) auto / 1fr }
+    .stage { order: -1; min-height: 50svh }
+    .words { padding: 0 24px 40px }
+  }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="hero">
+  <canvas aria-hidden="true"></canvas>
+  <div class="words"><h1>Train with form</h1><a class="button" href="#">Get the app</a></div>
+  <div class="stage"></div>
+</section>
+<script type="module">
+import { ExercisePlayer } from './exercise-library/exercise-player.js';
+import { createStage } from './exercise-library/stage.js';
+
+const EXERCISE = 'barbell-squat', FIGURE = 'woman'; // the files for these two are in exercise-library/
+
+const canvas = document.querySelector('.hero canvas'), stage = document.querySelector('.stage');
+const { renderer, scene, camera } = createStage(canvas, { background: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() });
+const player = await ExercisePlayer.create('./exercise-library', FIGURE);
+scene.add(player.object);
+await player.play(EXERCISE); // player.highlight([]) turns the muscle colour off
+
+// The canvas fills the hero, the figure stays in .stage, beside or above the words.
+function resize() {
+  const c = canvas.getBoundingClientRect(), s = stage.getBoundingClientRect();
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(c.width, c.height, false);
+  camera.aspect = c.width / c.height;
+  camera.clearViewOffset();
+  player.fit(camera, [(s.width / c.width) * 0.9, (s.height / c.height) * 0.82]);
+  camera.setViewOffset(c.width, c.height, c.x + c.width / 2 - s.x - s.width / 2, c.y + c.height / 2 - s.y - s.height / 2, c.width, c.height);
+}
+new ResizeObserver(resize).observe(canvas);
+resize();
+
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (still) player.seek(player.info.duration * 0.4);
+let last = performance.now();
+renderer.setAnimationLoop((now) => {
+  if (!still) player.update((now - last) / 1000);
+  last = now;
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
