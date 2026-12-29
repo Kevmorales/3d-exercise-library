@@ -11,3 +11,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm run check
+  types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-package-lock three@0.186 @types/three@0.186 react@19 @types/react@19 typescript@5.9
+      - run: npx tsc --noEmit --strict --jsx react-jsx --lib dom,dom.iterable,esnext --module esnext --moduleResolution bundler --target es2022 Exercise.tsx

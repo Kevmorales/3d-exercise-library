@@ -17,7 +17,7 @@ You may not
 
 It is fine that your finished website or app has to load the files in order to show them.
 
-The code in this repository (hero.html, exercise-player.js, stage.js, standalone.js, viewer/, tools/, examples/) has no such limits:
+The code in this repository (hero.html, Exercise.tsx, exercise-player.js, stage.js, standalone.js, viewer/, tools/, examples/) has no such limits:
 do what you want with it.
 
 Everything comes as it is, without any guarantee. The movements were computed from written technique descriptions and

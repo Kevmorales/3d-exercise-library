@@ -29,38 +29,34 @@ for f in exercise-player.js stage.js LICENSE.txt figures/$W.glb motions/$E/$W.gl
 **A new page:** you're done. The last line made a finished first screen, words beside the figure, for any size of screen. Colours are its `:root` line.
 Tell the user to serve the folder over http, because `file://` can't load 3D.
 
-**An app that already exists:** leave out the last line, run the rest in the folder that is served as static files (`public/` in Next.js and Vite), and go on.
+Don't take screenshots to check it. It has been looked at in Chrome and Safari, on phone, tablet and desktop sizes.
+
+**An app that already exists:** use the lines below instead.
 
 ## 3. In an app
 
-Move `exercise-player.js` and `stage.js` to the source folder, install `three@0.186`, and leave the `.glb` files in `public/`. The scene, for a client component or a mount hook:
+React, Next.js, Vite. Run it in the project root, with `C` as the folder for components. `Exercise.tsx` is a client component with everything in it: light, camera, size, loop, reduced motion, clean-up.
+
+```
+E=barbell-squat W=woman C=src/components/exercise R=https://raw.githubusercontent.com/Kevmorales/3d-exercise-library/main
+for f in LICENSE.txt figures/$W.glb motions/$E/$W.glb; do curl -fsSL --create-dirs -o public/exercise-library/$f $R/$f; done
+for f in Exercise.tsx exercise-player.js exercise-player.d.ts stage.js stage.d.ts; do curl -fsSL --create-dirs -o $C/$f $R/$f; done
+```
+
+Add `three` 0.186 and `@types/three` 0.186 to package.json. Then `<Exercise id="barbell-squat" figure="woman" />`, inside an element with a height: it fills it and frames the whole movement.
+`background="#0a0b0d"` gives it a floor and a pool of light, without it the page shows through. `muscles={false}` turns the red off. In Next.js it can be used straight from a server component.
+Put it in the app's own layout with the app's own headings and buttons. No need to read or change the five files.
+
+Without React:
 
 ```js
 const { renderer, scene, camera } = createStage(canvas, { background: '#0a0b0d' }); // null: transparent
 const player = await ExercisePlayer.create('/exercise-library', 'woman');           // URL of the folder, figure
 scene.add(player.object);
 await player.play('barbell-squat');
-
-const resize = () => {
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
-  camera.aspect = canvas.clientWidth / canvas.clientHeight;
-  player.fit(camera); // frames the whole movement
-};
-const observer = new ResizeObserver(resize);
-observer.observe(canvas);
-
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let last = performance.now();
-renderer.setAnimationLoop((now) => {
-  if (!still) player.update((now - last) / 1000);
-  last = now;
-  renderer.render(scene, camera);
-});
-// On unmount: renderer.setAnimationLoop(null); observer.disconnect(); renderer.dispose();
+// On resize: renderer.setSize(w, h, false), camera.aspect = w / h, player.fit(camera).
+// Every frame: player.update(seconds since the last one), renderer.render(scene, camera).
 ```
-
-Give the canvas a size in CSS. Everything else follows the app's own components.
 
 ## Player
 
