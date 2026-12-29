@@ -1,0 +1,4 @@
+*.glb binary
+*.webp binary
+*.gif binary
+* text=auto eol=lf

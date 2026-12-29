@@ -1,0 +1,73 @@
+:root { color-scheme: dark; --bg: #0a0b0d; --panel: #101215; --line: #24272b; --ink: #f1f3f4; --soft: #a7adb4; --hot: #ff6a4d }
+* { box-sizing: border-box; margin: 0 }
+body { background: var(--bg); color: var(--ink); font: 15px/1.45 'Geist Variable', system-ui, sans-serif; display: grid; grid-template-columns: minmax(0, 1fr) 456px; height: 100dvh }
+button, input, select { font: inherit; color: inherit }
+button { cursor: pointer; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; min-height: 44px; padding: 0 16px }
+button:hover { border-color: #4a4f56 }
+a { color: inherit }
+:focus-visible { outline: 2px solid var(--hot); outline-offset: 2px }
+.hide { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+[hidden] { display: none !important }
+
+.stage { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column }
+canvas { flex: 1; min-height: 0; width: 100%; display: block; touch-action: pan-y; cursor: grab; outline-offset: -4px }
+canvas:active { cursor: grabbing }
+#wait { position: absolute; left: 28px; top: 34px; color: var(--soft) }
+.who { position: absolute; right: 24px; top: 24px; display: flex; gap: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px }
+.who button { border: 0; background: none; color: var(--soft); min-height: 38px }
+.who [aria-pressed="true"] { background: #2a2e33; color: var(--ink) }
+.bar { padding: 10px 28px 24px; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) auto; align-items: end }
+.name h2 { font-size: clamp(26px, 3vw, 42px); line-height: 1.04; letter-spacing: -.035em; font-weight: 540; text-wrap: balance }
+.name p { color: var(--soft); margin-top: 6px }
+#muscles { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: 420px }
+#muscles button { min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; color: var(--soft) }
+#muscles button::before { content: ''; width: 9px; height: 9px; background: var(--hot); opacity: var(--heat) }
+#muscles [aria-pressed="true"] { color: var(--ink) }
+#muscles [aria-pressed="false"]::before { background: #4a4f56; opacity: 1 }
+.play, .take, #note { grid-column: 1 / -1 }
+.play { display: flex; gap: 14px; align-items: center }
+#play { width: 48px; padding: 0; display: grid; place-items: center; flex: none }
+#time { flex: 1; min-width: 0; height: 44px; accent-color: var(--hot); cursor: pointer }
+select { height: 44px; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 0 10px }
+.take { display: flex; gap: 10px; flex-wrap: wrap }
+.white { background: #eceef0; color: #0a0b0d; border-color: #eceef0; font-weight: 520 }
+.white:hover { background: #fff }
+#note { color: var(--soft); font-size: 14px }
+#note:empty { display: none }
+
+aside { border-left: 1px solid var(--line); min-height: 0; overflow-y: auto; padding: 0 20px 28px; scrollbar-color: #3a3f45 transparent }
+header { display: flex; justify-content: space-between; align-items: center; height: 68px }
+header a { min-height: 44px; display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--soft) }
+header .mark { color: var(--ink); font-weight: 620; font-size: 18px; letter-spacing: -.02em }
+header a:hover { color: var(--ink) }
+h1 { font-size: 30px; line-height: 1.05; letter-spacing: -.035em; font-weight: 540; margin: 14px 0 18px }
+.find { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 10px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+#search { grid-column: 1 / -1; height: 48px; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 0 14px; width: 100% }
+.find select { width: 100%; min-width: 0 }
+#count { color: var(--soft); font-size: 14px; margin: 4px 0 10px }
+#list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px }
+#list a { display: block; height: 100%; padding: 4px 6px 10px; border-radius: 8px; text-decoration: none; color: var(--soft); font-size: 13px; line-height: 1.25; content-visibility: auto; contain-intrinsic-size: 130px 176px; overflow-wrap: anywhere }
+#list a:hover { background: var(--panel); color: var(--ink) }
+#list [aria-current] { background: #1b1e22; color: var(--ink) }
+#list img { display: block; width: 100%; height: auto; aspect-ratio: 1; margin-bottom: 4px }
+#none { padding: 20px 0 }
+footer { color: var(--soft); font-size: 13px; margin-top: 28px }
+
+@media (max-width: 900px) {
+  body { display: block; height: auto }
+  /* Only the figure stays in view while you scroll the list. */
+  .stage { display: contents }
+  canvas { position: sticky; top: 0; z-index: 2; height: min(40svh, 100vw); border-bottom: 1px solid var(--line) }
+  .who { right: 12px; top: 12px; z-index: 3 }
+  #wait { left: 16px; top: 22px }
+  .bar { padding: 14px 16px 12px; gap: 10px; grid-template-columns: minmax(0, 1fr) }
+  .name h2 { font-size: 22px }
+  .name p { display: none }
+  #muscles { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: none }
+  #muscles button { flex: none }
+  .take button { flex: 1; padding: 0 8px; white-space: nowrap }
+  #note { display: none }
+  aside { border: 0; overflow: visible; padding: 0 12px 28px }
+  .find { position: static }
+}
+@media (max-width: 900px) and (max-height: 560px) { canvas { position: relative; height: 80svh } }

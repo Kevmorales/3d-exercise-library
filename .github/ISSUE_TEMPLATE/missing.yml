@@ -1,0 +1,11 @@
+name: An exercise is missing
+description: Ask for one more
+body:
+  - type: input
+    id: name
+    attributes: { label: Name of the exercise }
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes: { label: Link to a description of the technique }
+    validations: { required: true }

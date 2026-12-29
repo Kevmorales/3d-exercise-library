@@ -1,0 +1,11 @@
+{
+  "name": "3d-exercise-library",
+  "version": "1.0.0",
+  "private": true,
+  "description": "562 exercises in 3D as plain GLB files, a woman and a man, with equipment and working muscles.",
+  "homepage": "https://grue.sh",
+  "license": "SEE LICENSE IN LICENSE.txt",
+  "type": "module",
+  "scripts": { "check": "node tools/check.mjs", "start": "npx http-server -p 8080 -c-1" },
+  "peerDependencies": { "three": ">=0.170.0" }
+}

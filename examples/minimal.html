@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>One exercise</title>
+<style>body { margin: 0; background: #0a0b0d } canvas { display: block; width: 100vw; height: 100vh }</style>
+<canvas></canvas>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import { ExercisePlayer } from '../exercise-player.js';
+import { createStage } from '../stage.js';
+
+const canvas = document.querySelector('canvas');
+const { renderer, scene, camera } = createStage(canvas, { background: '#0a0b0d' });
+
+const player = await ExercisePlayer.create('..', 'woman'); // the folder that holds figures/ and motions/
+scene.add(player.object);
+await player.play('barbell-squat');                        // any id from exercises.txt
+
+function resize() {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+  camera.aspect = canvas.clientWidth / canvas.clientHeight;
+  player.fit(camera);
+}
+addEventListener('resize', resize);
+resize();
+
+let last = performance.now();
+renderer.setAnimationLoop((now) => {
+  player.update((now - last) / 1000);
+  last = now;
+  renderer.render(scene, camera);
+});
+</script>
+</html>

@@ -1,0 +1,14 @@
+name: A movement looks wrong
+description: Tell us which exercise and what should be different
+body:
+  - type: input
+    id: exercise
+    attributes: { label: Exercise, description: The address from the viewer is best, placeholder: "https://kevmorales.github.io/3d-exercise-library/#barbell-squat/woman" }
+    validations: { required: true }
+  - type: textarea
+    id: wrong
+    attributes: { label: What should be different?, placeholder: The elbows should stay at the sides }
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes: { label: Link to a description of the right technique, description: If you have one }
