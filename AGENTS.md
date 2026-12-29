@@ -3,8 +3,8 @@
 562 looping 3D exercises for three.js, figures `woman` and `man`, equipment and muscle colours included. Core glTF: add no decoders.
 
 What the user gets: a grown woman or man with natural proportions, a smooth head without a face, light skin, dark training clothes, the equipment,
-and the working muscles in red. Form, loop, light and framing are done and have been looked at, for every exercise. Don't redraw, re-check or
-rebuild them: that costs more than the whole job. If the user asked for a face or photo-real skin, use this and say what's missing.
+and the working muscles in red. Loop, light and framing are done. Don't redraw, re-check or rebuild them: that costs more than the whole job.
+If the user asked for a face or photo-real skin, use this and say what's missing.
 
 ## 1. Find the id
 
@@ -26,10 +26,10 @@ for f in exercise-player.js stage.js LICENSE.txt figures/$W.glb motions/$E/$W.gl
 (set -C; curl -fsSL $R/hero.html | sed "s/barbell-squat/$E/; s/'woman'/'$W'/; s/Train with form/HEADLINE/g; s/Get the app/BUTTON/" > index.html)
 ```
 
-**A new page:** you're done. The last line made a finished first screen, words beside the figure, for any size of screen. Colours are its `:root` line.
+**A new page:** you're done. The last line made a finished first screen, words beside the figure, or under it in a narrow window. Colours are its `:root` line.
 Tell the user to serve the folder over http, because `file://` can't load 3D.
 
-Don't take screenshots to check it. It has been looked at in Chrome and Safari, on phone, tablet and desktop sizes.
+Don't take screenshots to check it: that was done in Chrome and Safari on a Mac, in narrow and wide windows. It hasn't been tried on a phone, so say that.
 
 **An app that already exists:** use the lines below instead.
 
