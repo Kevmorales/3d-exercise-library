@@ -51,7 +51,7 @@ export function createStage(canvas, { background = null, ...options } = {}) {
   scene.add(floor);
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 60);
-  return { renderer, scene, camera };
+  return { renderer, scene, camera, floor };
 }
 
 function pool() {

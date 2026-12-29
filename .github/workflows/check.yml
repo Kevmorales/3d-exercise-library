@@ -19,3 +19,17 @@ jobs:
         with: { node-version: 22 }
       - run: npm install --no-save --no-package-lock three@0.186 @types/three@0.186 react@19 @types/react@19 typescript@5.9
       - run: npx tsc --noEmit --strict --jsx react-jsx --lib dom,dom.iterable,esnext --module esnext --moduleResolution bundler --target es2022 Exercise.tsx
+  next:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Build a small Next.js app that uses Exercise.tsx from a server component
+        run: |
+          mkdir -p /tmp/app/app /tmp/app/components/exercise && cp Exercise.tsx exercise-player.js exercise-player.d.ts stage.js stage.d.ts /tmp/app/components/exercise/ && cd /tmp/app
+          echo '{ "private": true, "scripts": { "build": "next build" } }' > package.json
+          echo "export default function Layout({ children }: { children: React.ReactNode }) { return <html lang=\"en\"><body>{children}</body></html>; }" > app/layout.tsx
+          echo "import Exercise from '../components/exercise/Exercise'; export default function Page() { return <div style={{ height: '100vh' }}><Exercise id=\"barbell-squat\" figure=\"woman\" background=\"#0a0b0d\" /></div>; }" > app/page.tsx
+          npm install next@16 react@19 react-dom@19 three@0.186 && npm install -D @types/three@0.186 @types/react@19 @types/node@22 typescript@5.9
+          npm run build

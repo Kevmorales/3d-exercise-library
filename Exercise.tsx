@@ -16,7 +16,7 @@ type Props = {
 export default function Exercise({ id, figure = 'woman', background = null, muscles = true, base = '/exercise-library', className }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const canvas = ref.current!, { renderer, scene, camera } = createStage(canvas, { background });
+    const canvas = ref.current!, { renderer, scene, camera, floor } = createStage(canvas, { background });
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let gone = false, player: ExercisePlayer | undefined, last = 0;
     const draw = (now: number) => {
@@ -29,7 +29,9 @@ export default function Exercise({ id, figure = 'woman', background = null, musc
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
       renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
       camera.aspect = canvas.clientWidth / canvas.clientHeight;
-      player.fit(camera);
+      const at = player.fit(camera);
+      // Keep the pool of light inside the picture, so it has no cut edge beside other content.
+      if (background) { const half = Math.tan((camera.fov * Math.PI) / 360) * camera.position.distanceTo(at) * camera.aspect; floor.position.set(at.x, 0, at.z); floor.scale.setScalar(Math.min(1, half / 2.9)); }
       renderer.render(scene, camera);
     });
     const seen = new IntersectionObserver(([e]) => renderer.setAnimationLoop(e.isIntersecting ? draw : null));

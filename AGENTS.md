@@ -18,12 +18,12 @@ Each line is `id | names | equipment | muscles`. No hit: try one word, or tell t
 
 ## 2. Fetch what you need, about 4 MB
 
-Put in the id, `woman` or `man`, and for a new page the headline and the button. Run it all in one go.
+Put in the id, `woman` or `man`, and for a new page the headline and the button (write `&` as `\&`). Run it all in one go.
 
 ```
 E=barbell-squat W=woman R=https://raw.githubusercontent.com/Kevmorales/3d-exercise-library/main
 for f in exercise-player.js stage.js LICENSE.txt figures/$W.glb motions/$E/$W.glb; do curl -fsSL --create-dirs -o exercise-library/$f $R/$f; done
-(set -C; curl -fsSL $R/hero.html | sed "s/barbell-squat/$E/; s/'woman'/'$W'/; s/Train with form/HEADLINE/g; s/Get the app/BUTTON/" > index.html)
+(set -C; curl -fsSL $R/hero.html | sed "s/barbell-squat/$E/; s/'woman'/'$W'/; s|Train with form|HEADLINE|g; s|Get the app|BUTTON|" > index.html)
 ```
 
 **A new page:** you're done. The last line made a finished first screen, words beside the figure, or under it in a narrow window. Colours are its `:root` line.
